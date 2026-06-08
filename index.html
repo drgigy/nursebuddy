@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NurseBuddy</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #059669;
+      --primary-dark: #047857;
+      --accent: #14b8a6;
+      --danger: #dc2626;
+      --shadow: 0 20px 50px rgba(5, 150, 105, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #ecfdf5 0, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(255,255,255,0.86);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+      color: var(--primary-dark);
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 12px 28px rgba(5, 150, 105, 0.25);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 42px 20px 96px;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 22px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(34px, 5vw, 54px);
+      line-height: 1.02;
+      letter-spacing: -0.06em;
+      background: linear-gradient(90deg, #0f172a, #047857, #0f172a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 720px);
+      gap: 24px;
+      align-items: start;
+      justify-content: center;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+
+    .settings-button {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 20;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #bbf7d0;
+      color: var(--primary-dark);
+      background: rgba(236, 253, 245, 0.92);
+      border-radius: 999px;
+      box-shadow: 0 14px 32px rgba(5, 150, 105, 0.2);
+      backdrop-filter: blur(10px);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtle {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .center-note {
+      max-width: 620px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      text-align: center;
+      font-weight: 650;
+    }
+
+    .recorder {
+      margin-top: 22px;
+      border: 1px solid #bbf7d0;
+      background: #f7fffb;
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .wave {
+      height: 128px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      margin-bottom: 18px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    canvas { width: 100%; height: 128px; display: block; }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .round {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 16px 30px rgba(15,23,42,0.18);
+    }
+
+    .record { background: var(--danger); }
+    .pause { background: #f59e0b; }
+    .finish { background: #ea580c; }
+    .discard { background: #0f172a; }
+
+    .timer {
+      margin-top: 14px;
+      font: 800 28px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--primary-dark);
+    }
+
+    .status {
+      min-height: 22px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    label.toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      color: #334155;
+      font-weight: 700;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+
+    .generate {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px 18px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      color: white;
+      box-shadow: 0 16px 30px rgba(5,150,105,0.22);
+    }
+
+    .result {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .result.show { display: block; }
+
+    .timeline {
+      position: relative;
+      margin: 22px 0 0 124px;
+      padding-left: 28px;
+      border-left: 2px solid #bbf7d0;
+    }
+
+    .log-row {
+      position: relative;
+      margin-bottom: 22px;
+    }
+
+    .log-row::before {
+      content: "";
+      position: absolute;
+      left: -37px;
+      top: 5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 99px;
+      background: #fff;
+      border: 3px solid var(--primary);
+    }
+
+    .time {
+      position: absolute;
+      right: calc(100% + 46px);
+      top: -2px;
+      min-width: 104px;
+      text-align: center;
+      font: 800 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--primary-dark);
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .activity {
+      color: #334155;
+      line-height: 1.6;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 280px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      font: 600 14px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #334155;
+      background: #fbfffd;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .copy, .edit, .save {
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    .copy, .edit {
+      color: var(--primary-dark);
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+    }
+
+    .save {
+      color: #fff;
+      background: var(--primary);
+    }
+
+    .hint {
+      border: 1px solid #bbf7d0;
+      background: #ecfdf5;
+      color: #047857;
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 16px;
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 650;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal.show { display: flex; }
+
+    .modal-card {
+      width: min(520px, 100%);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.22);
+      padding: 24px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .close-button {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      color: #475569;
+      background: #f1f5f9;
+    }
+
+    .api-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-top: 10px;
+      font: 600 14px inherit;
+      color: #334155;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      main { padding: 24px 12px 92px; }
+      .header-inner { padding: 12px 14px; }
+      .brand { font-size: 20px; }
+      .logo { width: 40px; height: 40px; border-radius: 12px; }
+      h1 { font-size: 32px; }
+      .hero { margin-bottom: 18px; }
+      .card { border-radius: 22px; padding: 18px; }
+      .recorder { padding: 14px; border-radius: 18px; }
+      .round { width: 56px; height: 56px; }
+      .controls { gap: 8px; }
+      .generate { border-radius: 16px; }
+      .timeline { margin-left: 12px; }
+      .time { position: static; display: inline-block; margin-bottom: 8px; }
+      .settings-button { right: 14px; bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="8" height="4" x="8" y="2" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path>
+          </svg>
+        </div>
+        <span>NurseBuddy</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="center-note">Dictate the nursing note in Malayalam. The note will be transcribed into professional English.</p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="recorder">
+          <div class="wave">
+            <canvas id="waveform" width="700" height="128"></canvas>
+          </div>
+
+          <div class="controls">
+            <button id="startBtn" class="round record" title="Start recording">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z"></path><path d="M17.3 11a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-1.7Z"></path></svg>
+            </button>
+            <button id="pauseBtn" class="round pause" title="Pause or resume" disabled>II</button>
+            <button id="finishBtn" class="round finish" title="Finish and process" disabled>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"></rect></svg>
+            </button>
+            <button id="discardBtn" class="round discard" title="Discard recording" disabled>
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </div>
+
+          <div id="timer" class="timer">00:00</div>
+          <div id="status" class="status">Ready to record nursing update</div>
+        </div>
+
+        <button id="generateBtn" class="generate" disabled>Generate Nursing Record Log</button>
+      </div>
+
+    </section>
+
+    <section id="result" class="card result">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <h2>Generated Nursing Record Log</h2>
+        <div class="actions" style="margin-top:0;">
+          <button id="editBtn" class="edit">Edit Log</button>
+          <button id="copyBtn" class="copy">Copy Log</button>
+        </div>
+      </div>
+      <div id="viewer"></div>
+      <div id="editor" style="display:none;">
+        <textarea id="logText"></textarea>
+        <div class="actions">
+          <button id="saveBtn" class="save">Save Record</button>
+          <button id="cancelBtn" class="copy">Cancel</button>
+        </div>
+        <div class="hint">Enter the nursing note text only. The dictation time will be attached automatically.</div>
+      </div>
+    </section>
+  </main>
+
+  <button id="settingsBtn" class="settings-button" type="button" aria-label="Settings">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z"></path><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.37a1.7 1.7 0 0 0-1 .58 1.7 1.7 0 0 0-.45 1.18V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-.45-1.18 1.7 1.7 0 0 0-1-.58 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.63 15a1.7 1.7 0 0 0-.58-1 1.7 1.7 0 0 0-1.18-.45H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.18-.45 1.7 1.7 0 0 0 .58-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.63a1.7 1.7 0 0 0 1-.58 1.7 1.7 0 0 0 .45-1.18V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 .45 1.18 1.7 1.7 0 0 0 1 .58 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.37 9c.2.37.43.7.58 1h.05a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.18.45c-.25.25-.45.58-.58 1Z"></path></svg>
+  </button>
+
+  <div id="settingsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Settings</h2>
+        <button id="closeSettingsBtn" class="close-button" type="button" aria-label="Close settings">x</button>
+      </div>
+      <label style="display:block;color:#334155;font-weight:800;font-size:14px;">
+        Gemini API Key
+        <small style="display:block;color:#64748b;font-weight:600;margin-top:4px;">For local testing only. The key is saved in this browser.</small>
+        <input id="apiKeyInput" class="api-input" type="password" placeholder="Paste Gemini API key" />
+      </label>
+      <div class="actions">
+        <button id="saveApiKeyBtn" type="button" class="save">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const finishBtn = document.getElementById("finishBtn");
+    const discardBtn = document.getElementById("discardBtn");
+    const generateBtn = document.getElementById("generateBtn");
+    const timer = document.getElementById("timer");
+    const statusText = document.getElementById("status");
+    const canvas = document.getElementById("waveform");
+    const ctx = canvas.getContext("2d");
+    const logText = document.getElementById("logText");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const savedApiKey = localStorage.getItem("gemini_api_key") || "";
+    apiKeyInput.value = savedApiKey;
+
+    let mediaRecorder, stream, chunks = [], seconds = 0, interval, audioBlob, analyser, animationId, paused = false;
+    let dictationTime = "";
+    let currentLog = [
+      "Patient admitted to ward. Initial vitals recorded.",
+      "Administered prescribed IV medication as ordered.",
+      "Patient observed comfortable and advised oral fluids."
+    ].join("\\n");
+
+    function formatTime(value) {
+      const m = String(Math.floor(value / 60)).padStart(2, "0");
+      const s = String(value % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function currentTimeLabel() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function transcribeWithGemini() {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey || !audioBlob) return null;
+
+      const audioData = await blobToBase64(audioBlob);
+      const systemPrompt = "You are an expert nursing record scribe. The nurse speaks in Malayalam. Translate the dictation into clear professional English for a ward nursing record. Ignore casual background conversation. Do not add individual activity timestamps. Return only the clinical nursing note text in JSON.";
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{
+            role: "user",
+            parts: [
+              { inlineData: { mimeType: audioBlob.type || "audio/webm", data: audioData } },
+              { text: "Convert this Malayalam nursing dictation into English. Return JSON with this exact shape: {\"nursingNote\":\"...\"}. The note must not include event timestamps." }
+            ]
+          }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: "application/json"
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `Gemini request failed with status ${response.status}`);
+      }
+
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("") || "";
+      if (!text) throw new Error("Gemini did not return text.");
+
+      const parsed = JSON.parse(text);
+      return parsed.nursingNote || "";
+    }
+
+    function drawIdle() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height / 2);
+      ctx.lineTo(canvas.width, canvas.height / 2);
+      ctx.stroke();
+    }
+
+    function drawWave() {
+      if (!analyser) return;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteTimeDomainData(data);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+      gradient.addColorStop(0, "#059669");
+      gradient.addColorStop(0.5, "#14b8a6");
+      gradient.addColorStop(1, "#047857");
+      ctx.strokeStyle = paused ? "#94a3b8" : gradient;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const slice = canvas.width / data.length;
+      let x = 0;
+      data.forEach((v, i) => {
+        const y = (v / 128) * (canvas.height / 2);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        x += slice;
+      });
+      ctx.stroke();
+      animationId = requestAnimationFrame(drawWave);
+    }
+
+    async function startRecording() {
+      try {
+        audioBlob = null;
+        chunks = [];
+        seconds = 0;
+        paused = false;
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = event => {
+          if (event.data.size > 0) chunks.push(event.data);
+        };
+        mediaRecorder.onstop = () => {
+          audioBlob = new Blob(chunks, { type: "audio/webm" });
+          dictationTime = currentTimeLabel();
+          generateBtn.disabled = false;
+          statusText.textContent = `Recording captured at ${dictationTime}. Generate nursing log when ready.`;
+          stream.getTracks().forEach(track => track.stop());
+          clearInterval(interval);
+          cancelAnimationFrame(animationId);
+          drawIdle();
+        };
+        mediaRecorder.start();
+        const audioContext = new AudioContext();
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        audioContext.createMediaStreamSource(stream).connect(analyser);
+        drawWave();
+        interval = setInterval(() => {
+          seconds += 1;
+          timer.textContent = formatTime(seconds);
+        }, 1000);
+        startBtn.disabled = true;
+        pauseBtn.disabled = false;
+        finishBtn.disabled = false;
+        discardBtn.disabled = false;
+        generateBtn.disabled = true;
+        statusText.textContent = "Recording in progress...";
+      } catch (error) {
+        statusText.textContent = "Microphone access denied. Please allow microphone permission.";
+      }
+    }
+
+    function pauseRecording() {
+      if (!mediaRecorder) return;
+      if (mediaRecorder.state === "recording") {
+        mediaRecorder.pause();
+        paused = true;
+        pauseBtn.textContent = ">";
+        statusText.textContent = "Recording paused";
+      } else if (mediaRecorder.state === "paused") {
+        mediaRecorder.resume();
+        paused = false;
+        pauseBtn.textContent = "II";
+        statusText.textContent = "Recording in progress...";
+      }
+    }
+
+    function finishRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+      finishBtn.disabled = true;
+      discardBtn.disabled = false;
+    }
+
+    function discardRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      audioBlob = null;
+      seconds = 0;
+      timer.textContent = "00:00";
+      statusText.textContent = "Recording discarded. Ready to record again.";
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+      finishBtn.disabled = true;
+      discardBtn.disabled = true;
+      generateBtn.disabled = true;
+      document.getElementById("result").classList.remove("show");
+      drawIdle();
+    }
+
+    function parseLog(text) {
+      const time = dictationTime || currentTimeLabel();
+      return text.split("\\n").map(line => line.trim()).filter(Boolean).map(line => {
+        const activity = line.includes("|") ? line.split("|").slice(1).join("|").trim() : line;
+        return { time, activity };
+      });
+    }
+
+    function renderTimeline() {
+      const viewer = document.getElementById("viewer");
+      const rows = parseLog(currentLog);
+      viewer.innerHTML = `<div class="timeline">${rows.map(row => `
+        <div class="log-row">
+          <div class="time">${row.time || "WARD TASK"}</div>
+          <div class="activity">${row.activity}</div>
+        </div>
+      `).join("")}</div>`;
+    }
+
+    async function renderResult() {
+      dictationTime = dictationTime || currentTimeLabel();
+      generateBtn.disabled = true;
+      statusText.textContent = "Transcribing Malayalam dictation into English...";
+
+      try {
+        const geminiNote = await transcribeWithGemini();
+        if (geminiNote) currentLog = geminiNote;
+        statusText.textContent = `${geminiNote ? "Generated English nursing note" : "Generated local placeholder"}. Dictation time: ${dictationTime}.`;
+        renderTimeline();
+        document.getElementById("result").classList.add("show");
+        document.getElementById("viewer").style.display = "block";
+        document.getElementById("editor").style.display = "none";
+        document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+      } catch (error) {
+        console.error(error);
+        statusText.textContent = "Gemini transcription failed. Check the API key, internet connection, and browser console.";
+      } finally {
+        generateBtn.disabled = false;
+      }
+    }
+
+    function copyLog() {
+      const copiedText = parseLog(currentLog).map(row => `${row.time} | ${row.activity}`).join("\\n");
+      navigator.clipboard.writeText(copiedText);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied";
+      setTimeout(() => btn.textContent = "Copy Log", 1600);
+    }
+
+    function editLog() {
+      logText.value = currentLog;
+      document.getElementById("viewer").style.display = "none";
+      document.getElementById("editor").style.display = "block";
+    }
+
+    function saveLog() {
+      currentLog = logText.value;
+      renderTimeline();
+      document.getElementById("viewer").style.display = "block";
+      document.getElementById("editor").style.display = "none";
+    }
+
+    function cancelEdit() {
+      document.getElementById("viewer").style.display = "block";
+      document.getElementById("editor").style.display = "none";
+    }
+
+    startBtn.addEventListener("click", startRecording);
+    pauseBtn.addEventListener("click", pauseRecording);
+    finishBtn.addEventListener("click", finishRecording);
+    discardBtn.addEventListener("click", discardRecording);
+    generateBtn.addEventListener("click", renderResult);
+    document.getElementById("copyBtn").addEventListener("click", copyLog);
+    document.getElementById("editBtn").addEventListener("click", editLog);
+    document.getElementById("saveBtn").addEventListener("click", saveLog);
+    document.getElementById("cancelBtn").addEventListener("click", cancelEdit);
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.add("show");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.remove("show");
+    });
+    document.getElementById("settingsModal").addEventListener("click", event => {
+      if (event.target.id === "settingsModal") {
+        document.getElementById("settingsModal").classList.remove("show");
+      }
+    });
+    document.getElementById("saveApiKeyBtn").addEventListener("click", () => {
+      localStorage.setItem("gemini_api_key", apiKeyInput.value.trim());
+      statusText.textContent = "Gemini API key saved in this browser.";
+      document.getElementById("settingsModal").classList.remove("show");
+    });
+    drawIdle();
+  </script>
+</body>
+</html>
